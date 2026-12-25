@@ -123,7 +123,10 @@ docker compose ps
 
 ## Project Screenshots
 
-Screenshots of the monitoring dashboard, alert history, Jenkins pipeline and AWS CloudWatch alarm will be added here.
+
+### CloudOps Monitoring Dashboard
+
+![CloudOps Monitoring Dashboard](screenshots/dashboard.png)
 
 ## Learning Outcomes
 
