@@ -1,0 +1,56 @@
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cloudops_db
+      POSTGRES_USER: cloudops_user
+      POSTGRES_PASSWORD: cloudops_local_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudops_user -d cloudops_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: cloudops-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_NAME: cloudops_db
+      DB_USER: cloudops_user
+      DB_PASSWORD: cloudops_local_pass
+      DB_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: cloudops-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  agent:
+    build: ./monitoring-agent
+    container_name: cloudops-agent
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+
