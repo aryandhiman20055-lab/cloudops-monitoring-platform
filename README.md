@@ -37,38 +37,26 @@ CloudOps Monitoring Platform helps monitor server infrastructure through a web-b
 
 ## System Architecture
 
-```text
-             Developer
-                 |
-                 v
-              GitHub
-                 |
-                 v
-              Jenkins
-                 |
-           CI/CD Pipeline
-                 |
-                 v
-              AWS EC2
-                 |
-           Docker Compose
-                 |
-       +---------+---------+
-       |         |         |
-       v         v         v
-   Frontend   Backend   Monitoring
-   React      FastAPI     Agent
-                 |          |
-                 v          |
-             PostgreSQL <--+
-                 |
-                 v
-          Alert Management
+```mermaid
+flowchart TB
+    A[Developer] --> B[GitHub Repository]
+    B --> C[Jenkins CI/CD Pipeline]
+    C --> D[AWS EC2 Instance]
 
-       AWS CloudWatch
-              |
-              v
-          SNS Email
+    subgraph EC2["AWS EC2 - Docker Environment"]
+        D --> E[Docker Compose]
+        E --> F[React Frontend]
+        E --> G[FastAPI Backend]
+        E --> H[Python Monitoring Agent]
+        E --> I[(PostgreSQL Database)]
+        H -->|CPU, Memory, Disk Metrics| G
+        G --> I
+        G --> J[Alert Management]
+    end
+
+    D --> K[AWS CloudWatch]
+    K --> L[CPU Alarm - 80%]
+    L --> M[Amazon SNS Email Notification]
 ```
 
 ## Monitoring and Alert Management
